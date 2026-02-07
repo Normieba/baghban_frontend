@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BAGHBAN | Bio-Engine</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <style>
+        body { font-family: 'Space Mono', monospace; overflow: hidden; }
+        
+        /* Dynamic Sky Classes (Daytime Colors) */
+        .bg-dildar { background: linear-gradient(to bottom, #bae6fd, #0ea5e9); }
+        .bg-varanasi { background: linear-gradient(to bottom, #fdba74, #f97316); }
+        .bg-ranchi { background: linear-gradient(to bottom, #cffafe, #22d3ee); }
+        .bg-bangalore { background: linear-gradient(to bottom, #d1fae5, #34d399); }
+        .bg-vizag { background: linear-gradient(to bottom, #e0f2fe, #38bdf8); }
+        .bg-vadodara { background: linear-gradient(to bottom, #fef3c7, #f59e0b); }
+
+        /* Soil Gradients */
+        .soil-alluvial { background: linear-gradient(to top, #57534e 0%, #a8a29e 100%); } 
+        .soil-red { background: linear-gradient(to top, #451a03 0%, #b91c1c 100%); }      
+        .soil-black { background: linear-gradient(to top, #0c0a09 0%, #44403c 100%); }    
+        .soil-sandy { background: linear-gradient(to top, #78350f 0%, #d97706 100%); }    
+
+        .rose-part { transform-origin: bottom center; transform-box: fill-box; }
+        
+        /* Dark Glass UI */
+        .dew-glass { 
+            background: rgba(2, 44, 34, 0.65); 
+            backdrop-filter: blur(12px); 
+            border: 1px solid rgba(255, 255, 255, 0.15); 
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-emerald-950 text-emerald-50 min-h-screen relative">
+
+    <div class="absolute top-0 w-full p-6 flex justify-between z-50 pointer-events-none">
+        <div class="dew-glass p-4 rounded-2xl pointer-events-auto flex items-center gap-4 hover:bg-emerald-900/80 transition-colors">
+            <a href="index.html" class="bg-emerald-800 hover:bg-emerald-700 p-2 rounded-xl transition-colors border border-emerald-500/30">
+                <i class="material-icons text-white">arrow_back</i>
+            </a>
+            <div>
+                <h2 class="text-xl font-black text-white tracking-tighter">ROSE ENGINE</h2>
+                <div id="locDisplay" class="text-[11px] font-bold text-emerald-300 uppercase tracking-widest mt-0.5">LOADING...</div>
+            </div>
+        </div>
+
+        <div id="timePanel" class="dew-glass p-3 rounded-2xl flex flex-col items-center min-w-[180px] hidden transition-all duration-500">
+            <div class="text-[9px] font-bold text-emerald-400 uppercase tracking-[0.2em] mb-1">Simulated Time</div>
+            <div id="simDate" class="text-xs font-bold text-emerald-200 uppercase">--/--/----</div>
+            <div id="simClock" class="text-3xl font-black text-white font-mono leading-none mt-1">00:00</div>
+        </div>
+
+        <div class="w-[200px] hidden md:block"></div>
+    </div>
+
+    <div id="liveDataPanel" class="absolute left-6 top-32 z-40 hidden flex-col gap-3 pointer-events-none transition-all duration-500">
+        <div class="dew-glass p-4 rounded-xl w-48">
+            <div class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest opacity-90">Temperature</div>
+            <div class="flex items-center gap-2 mt-1">
+                <i class="material-icons text-orange-400">thermostat</i>
+                <span id="liveTemp" class="text-2xl font-black text-white">--</span>
+            </div>
+        </div>
+        <div class="dew-glass p-4 rounded-xl w-48">
+            <div class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest opacity-90">Humidity</div>
+            <div class="flex items-center gap-2 mt-1">
+                <i class="material-icons text-blue-400">water_drop</i>
+                <span id="liveHumid" class="text-2xl font-black text-white">--</span>
+            </div>
+        </div>
+        <div class="dew-glass p-4 rounded-xl w-48">
+            <div class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest opacity-90">Wind Speed</div>
+            <div class="flex items-center gap-2 mt-1">
+                <i class="material-icons text-slate-300">air</i>
+                <span id="liveWind" class="text-2xl font-black text-white">--</span>
+            </div>
+        </div>
+        <div class="dew-glass p-4 rounded-xl w-48">
+            <div class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest opacity-90">Condition</div>
+            <div id="liveDesc" class="text-sm font-bold text-white mt-1 uppercase leading-tight">--</div>
+        </div>
+    </div>
+
+    <div id="analysisPanel" class="absolute right-6 top-32 z-40 hidden flex-col gap-3 pointer-events-none transition-all duration-500">
+        <div class="dew-glass p-4 rounded-xl w-64 border-emerald-500/30">
+            <div class="flex justify-between items-end mb-2">
+                <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">Health Score</span>
+                <span id="healthScore" class="text-xl font-black text-white">0%</span>
+            </div>
+            <div class="h-2 bg-black/30 rounded-full overflow-hidden">
+                <div id="healthBar" class="h-full bg-gradient-to-r from-red-500 to-green-500 w-0 transition-all duration-1000"></div>
+            </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+            <div class="dew-glass p-3 rounded-xl">
+                <div class="text-[9px] font-bold text-emerald-400/80 uppercase">Height</div>
+                <div id="reportHeight" class="text-sm font-black text-white">--</div>
+            </div>
+            <div class="dew-glass p-3 rounded-xl">
+                <div class="text-[9px] font-bold text-emerald-400/80 uppercase">Flower</div>
+                <div id="reportSize" class="text-sm font-black text-white">--</div>
+            </div>
+            <div class="dew-glass p-3 rounded-xl">
+                <div class="text-[9px] font-bold text-emerald-400/80 uppercase">Yield</div>
+                <div id="reportYield" class="text-sm font-black text-white">--</div>
+            </div>
+            <div class="dew-glass p-3 rounded-xl">
+                <div class="text-[9px] font-bold text-emerald-400/80 uppercase">Grade</div>
+                <div id="reportQuality" class="text-sm font-black text-white">--</div>
+            </div>
+        </div>
+        <div class="dew-glass p-4 rounded-xl w-64 border-l-4 border-yellow-500 bg-yellow-900/20">
+            <div class="flex items-center gap-2 mb-1">
+                <i class="material-icons text-yellow-400 text-xs">lightbulb</i>
+                <span class="text-[10px] font-bold text-yellow-500 uppercase">AI Diagnosis</span>
+            </div>
+            <p id="reportLog" class="text-xs font-bold text-emerald-100 leading-snug opacity-90">Initializing...</p>
+        </div>
+    </div>
+
+    <main class="absolute inset-0 z-0 flex items-end justify-center overflow-hidden">
+        
+        <div id="sky" class="absolute inset-0 bg-emerald-900 transition-colors duration-[2000ms]"></div>
+        
+        <div id="nightLayer" class="absolute inset-0 bg-slate-950 opacity-0 transition-opacity duration-300 z-0"></div>
+
+        <div id="celestial" class="absolute left-0 bottom-0 w-32 h-32 rounded-full bg-yellow-200 blur-2xl shadow-[0_0_100px_rgba(253,224,71,0.6)] mix-blend-screen z-1"></div>
+        
+        <div id="soilLayer" class="absolute bottom-0 w-full h-48 z-10 flex items-center justify-center mask-image-gradient">
+            <div class="absolute inset-0 opacity-40 bg-[url('https://www.transparenttextures.com/patterns/dirt.png')] mix-blend-multiply"></div>
+            <div class="absolute top-0 left-0 w-full h-20 bg-gradient-to-b from-black/20 to-transparent"></div>
+            <div class="relative z-10 text-white/5 font-black text-6xl md:text-9xl uppercase tracking-widest select-none">BAGHBAN</div>
+        </div>
+
+        <div class="relative z-20 mb-20 w-64 h-[550px]">
+            <svg id="roseSVG" width="100%" height="100%" viewBox="0 0 200 500" xmlns="http://www.w3.org/2000/svg" class="overflow-visible drop-shadow-2xl">
+                <path id="stem" d="M100 500 Q105 400 100 300 Q95 200 100 100" stroke="#166534" stroke-width="8" fill="none" stroke-linecap="round" />
+                <g id="thorns">
+                    <path class="rose-part" id="thorn1" d="M100 400 L120 390 L100 395" fill="#14532d" />
+                    <path class="rose-part" id="thorn2" d="M100 300 L80 290 L100 295" fill="#14532d" />
+                </g>
+                <g id="leaves">
+                    <path class="rose-part" id="leaf1" d="M100 350 Q60 340 50 310 Q80 320 100 350" fill="#15803d" />
+                    <path class="rose-part" id="leaf2" d="M100 250 Q140 240 150 210 Q120 220 100 250" fill="#15803d" />
+                    <path class="rose-part" id="leaf3" d="M100 150 Q60 140 50 110 Q80 120 100 150" fill="#15803d" />
+                </g>
+                <g id="flower" class="rose-part" transform="translate(100, 100)">
+                    <path d="M0 0 Q-15 20 0 40" stroke="#166534" stroke-width="4" fill="none" />
+                    <path d="M0 0 Q15 20 0 40" stroke="#166534" stroke-width="4" fill="none" />
+                    <g id="petals">
+                        <path class="rose-part" id="petal-outer" d="M0 0 Q-40 -30 0 -60 Q40 -30 0 0" fill="#be123c" />
+                        <path class="rose-part" id="petal-inner" d="M0 0 Q-25 -40 0 -50 Q25 -40 0 0" fill="#e11d48" />
+                        <circle class="rose-part" id="petal-core" cx="0" cy="-10" r="10" fill="#fb7185" />
+                    </g>
+                </g>
+            </svg>
+        </div>
+    </main>
+
+    <div class="fixed bottom-0 w-full p-6 flex justify-center z-50 pointer-events-auto">
+        <div class="dew-glass p-6 rounded-3xl flex flex-col md:flex-row gap-6 items-end shadow-2xl w-full max-w-4xl border-t border-white/20">
+            <div class="flex-1 w-full">
+                <label class="text-[10px] font-bold text-emerald-200 uppercase block mb-2 tracking-wider drop-shadow-sm">Target Harvest Date</label>
+                <div class="flex items-center gap-2 bg-emerald-950/60 rounded-xl border border-emerald-500/30 p-1">
+                    <input type="datetime-local" id="targetDateInput" class="w-full bg-transparent text-white p-2 text-xs font-bold outline-none font-mono placeholder-emerald-700">
+                    <i class="material-icons text-emerald-500 text-sm pr-2">calendar_today</i>
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="resetSim()" class="bg-stone-700 hover:bg-stone-600 text-white px-4 py-3 rounded-xl font-bold text-xs h-[42px] transition-all active:scale-95 border border-white/10"><i class="material-icons">restart_alt</i></button>
+                <button onclick="toggleSim()" id="playBtn" class="bg-gradient-to-r from-emerald-600 to-green-500 hover:from-emerald-500 hover:to-green-400 text-white px-8 py-3 rounded-xl font-black text-xs shadow-lg shadow-green-900/40 flex items-center gap-2 h-[42px] transition-all active:scale-95 group border border-white/10"><i class="material-icons group-hover:rotate-90 transition-transform">rocket_launch</i> <span>START</span></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    
+</body>
+</html>

@@ -1,0 +1,30 @@
+/* --- SKY GRADIENTS --- */
+.sky-night { background: linear-gradient(to top, #0f172a, #020617); } /* Dark Blue */
+.sky-dawn { background: linear-gradient(to top, #fdba74, #60a5fa); } /* Orange to Blue */
+.sky-day { background: linear-gradient(to top, #bae6fd, #38bdf8); }   /* Bright Blue */
+.sky-dusk { background: linear-gradient(to top, #f472b6, #4f46e5); }  /* Pink to Purple */
+
+/* --- CELESTIAL BODIES --- */
+.sun-body {
+    background: #fcd34d;
+    box-shadow: 0 0 40px #f59e0b, 0 0 80px #f59e0b;
+}
+
+.moon-body {
+    background: #f1f5f9;
+    box-shadow: 0 0 20px #e2e8f0;
+    border-right: 4px solid #cbd5e1; /* Crater effect */
+}
+
+/* --- STARS --- */
+.star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle 2s infinite alternate;
+}
+
+@keyframes twinkle {
+    from { opacity: 0.3; }
+    to { opacity: 1; }
+}

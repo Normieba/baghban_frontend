@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BAGHBAN | Genesis Protocol</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Palette: Sky, Earth, Flora */
+            --sky-blue: #0ea5e9;
+            --soil-red: #9f1239;
+            --sun-gold: #f59e0b;
+            --leaf-green: #10b981;
+            --stone-grey: #64748b;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            background-color: #0f172a; /* Dark slate base */
+        }
+
+        /* --- "Horizon" Mesh Background --- */
+        .horizon-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: 
+                radial-gradient(at 0% 0%, hsla(210, 80%, 25%, 1) 0, transparent 50%),      /* Deep Blue Sky (Top Left) */
+                radial-gradient(at 100% 0%, hsla(35, 90%, 25%, 1) 0, transparent 50%),      /* Morning Sun (Top Right) */
+                radial-gradient(at 0% 100%, hsla(150, 60%, 15%, 1) 0, transparent 50%),     /* Forest (Bottom Left) */
+                radial-gradient(at 100% 100%, hsla(15, 60%, 25%, 1) 0, transparent 50%),     /* Red Soil (Bottom Right) */
+                radial-gradient(at 50% 50%, hsla(200, 50%, 20%, 1) 0, transparent 60%);     /* Atmosphere (Center) */
+            z-index: -2;
+            background-size: 150% 150%;
+            animation: horizonShift 25s ease infinite alternate;
+        }
+
+        @keyframes horizonShift {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        /* Texture Overlay (Grain) */
+        .texture-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E");
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* --- Typography --- */
+        .hero-title {
+            font-weight: 800;
+            letter-spacing: -3px;
+            /* Gradient Text: Sky to Soil */
+            background: linear-gradient(180deg, #e0f2fe 0%, #fed7aa 60%, #fecaca 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 30px rgba(255, 255, 255, 0.2));
+            margin-bottom: 0;
+        }
+
+        .hero-tag {
+            font-family: 'Space Mono', monospace;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            color: #94a3b8;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 8px 16px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* --- Theme Cards --- */
+        .geo-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 2rem;
+            height: 100%;
+            transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Hover Effects */
+        .geo-card:hover {
+            transform: translateY(-8px);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--accent-color);
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.5);
+        }
+
+        .geo-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: var(--accent-color);
+            opacity: 0.5;
+            transition: opacity 0.3s;
+        }
+        .geo-card:hover::before { opacity: 1; box-shadow: 0 0 15px var(--accent-color); }
+
+        /* Card Content */
+        .card-header-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            transition: transform 0.4s, background 0.4s;
+        }
+        
+        .geo-card:hover .card-header-icon {
+            transform: scale(1.1) rotate(5deg);
+            background: var(--accent-bg);
+        }
+
+        .card-header-icon .material-icons {
+            font-size: 28px;
+            color: var(--accent-color);
+        }
+
+        .location-title {
+            color: #fff;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .climate-sub {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.5);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 2rem;
+        }
+
+        .soil-pill {
+            margin-top: auto;
+            align-self: flex-start;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .soil-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background-color: var(--accent-color);
+        }
+        
+        /* --- NEW FOOTER STYLES --- */
+        .owner-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 20px 8px 8px; /* Padding Adjusted for Image */
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(74, 222, 128, 0.2);
+            border-radius: 100px;
+            font-family: 'Space Mono', monospace;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            text-decoration: none; /* No Link Underline */
+        }
+        
+        .owner-badge:hover {
+            border-color: rgba(74, 222, 128, 0.6);
+            box-shadow: 0 0 20px rgba(74, 222, 128, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .owner-pfp {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(74, 222, 128, 0.5);
+            box-shadow: 0 0 10px rgba(74, 222, 128, 0.3);
+        }
+
+        .owner-label {
+            font-size: 0.7rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding-right: 12px;
+            border-right: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .owner-name {
+            font-size: 0.85rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #fff, #4ade80);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 0.5px;
+        }
+
+        /* --- Color Variables for Cards --- */
+        .theme-blue   { --accent-color: #38bdf8; --accent-bg: rgba(56, 189, 248, 0.15); } /* Water */
+        .theme-orange { --accent-color: #fb923c; --accent-bg: rgba(251, 146, 60, 0.15); } /* Sun */
+        .theme-red    { --accent-color: #f87171; --accent-bg: rgba(248, 113, 113, 0.15); } /* Earth */
+        .theme-green  { --accent-color: #4ade80; --accent-bg: rgba(74, 222, 128, 0.15); } /* Flora */
+        .theme-cyan   { --accent-color: #22d3ee; --accent-bg: rgba(34, 211, 238, 0.15); } /* Atmosphere */
+        .theme-stone  { --accent-color: #94a3b8; --accent-bg: rgba(148, 163, 184, 0.15); } /* Rock */
+
+    </style>
+</head>
+<body>
+
+    <div class="horizon-bg"></div>
+    <div class="texture-overlay"></div>
+
+    <div class="container py-5">
+        
+        <div class="row justify-content-center text-center mb-5 mt-4">
+            <div class="col-lg-10">
+            <div class="mb-4">
+    <span class="hero-tag">
+        <i class="material-icons" style="font-size: 14px; color: #4ade80;">forest</i>
+        I AM GROOT!
+    </span>
+</div>
+                </div>
+                <h1 class="display-1 hero-title">BAGHBAN</h1>
+                <p class="text-white-50 mt-3" style="max-width: 500px; margin: 0 auto; letter-spacing: 0.5px;">
+                    Simulating plant biology across diverse atmospheric and geological zones.
+                </p>
+            </div>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            
+            <div class="col-md-6 col-lg-4">
+                <a href="simulation.html?loc=dildar" class="geo-card theme-cyan">
+                    <div class="card-header-icon">
+                        <i class="material-icons">water_drop</i>
+                    </div>
+                    <h3 class="location-title">Dildar Nagar</h3>
+                    <div class="climate-sub">Humid Subtropical</div>
+                    <div class="soil-pill">
+                        <div class="soil-dot"></div> ALLUVIAL SOIL
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <a href="simulation.html?loc=varanasi" class="geo-card theme-orange">
+                    <div class="card-header-icon">
+                        <i class="material-icons">wb_sunny</i>
+                    </div>
+                    <h3 class="location-title">Varanasi</h3>
+                    <div class="climate-sub">Hot Summer</div>
+                    <div class="soil-pill">
+                        <div class="soil-dot"></div> ALLUVIAL SOIL
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <a href="simulation.html?loc=ranchi" class="geo-card theme-red">
+                    <div class="card-header-icon">
+                        <i class="material-icons">landscape</i>
+                    </div>
+                    <h3 class="location-title">Ranchi</h3>
+                    <div class="climate-sub">Plateau Climate</div>
+                    <div class="soil-pill">
+                        <div class="soil-dot"></div> RED LATERITE
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <a href="simulation.html?loc=bangalore" class="geo-card theme-green">
+                    <div class="card-header-icon">
+                        <i class="material-icons">park</i>
+                    </div>
+                    <h3 class="location-title">Bangalore</h3>
+                    <div class="climate-sub">Garden City</div>
+                    <div class="soil-pill">
+                        <div class="soil-dot"></div> RED LOAMY
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <a href="simulation.html?loc=vizag" class="geo-card theme-blue">
+                    <div class="card-header-icon">
+                        <i class="material-icons">waves</i>
+                    </div>
+                    <h3 class="location-title">Vishakhapatnam</h3>
+                    <div class="climate-sub">Coastal Humid</div>
+                    <div class="soil-pill">
+                        <div class="soil-dot"></div> SANDY LOAM
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <a href="simulation.html?loc=vadodara" class="geo-card theme-stone">
+                    <div class="card-header-icon">
+                        <i class="material-icons">grain</i>
+                    </div>
+                    <h3 class="location-title">Vadodara</h3>
+                    <div class="climate-sub">Semi-Arid Heat</div>
+                    <div class="soil-pill">
+                        <div class="soil-dot"></div> BLACK COTTON
+                    </div>
+                </a>
+            </div>
+
+        </div>
+        
+        <div class="row mt-5 mb-5">
+            <div class="col text-center">
+                <div class="d-flex flex-column align-items-center gap-3">
+                    <p class="small text-white-50 mb-0" style="font-family: 'Space Mono'; font-size: 0.7rem; opacity: 0.6;">
+                        System Status: ONLINE
+                    </p>
+                    
+                    <a href="https://www.instagram.com/team_bones13?igsh=aHdxbmd6NG1ma3Fx" target="_blank" class="owner-badge">
+                        <span class="owner-label">Architect</span>
+                        <span class="owner-name">EBA - TEAM BONES</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
